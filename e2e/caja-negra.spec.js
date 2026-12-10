@@ -2,7 +2,8 @@
 //
 // Cada ejecución crea su propio curso de prueba (paralelo único) y tres estudiantes:
 //   A → Presente, B → Ausente, C → Ausente justificado.
-// Al final, CN-04 cierra ese curso de prueba (el cierre es definitivo).
+// Cada caso guarda su captura de evidencia en evidencias/TC-00X.png.
+// Al final, TC-004 cierra ese curso de prueba (el cierre es definitivo).
 import { test, expect } from '@playwright/test'
 
 const CORREO = process.env.E2E_CORREO
@@ -24,6 +25,12 @@ test.describe.configure({ mode: 'serial' })
 
 /** @type {import('@playwright/test').Page} */
 let page
+
+// Captura de evidencia de la página completa (evidencias/TC-00X.png)
+async function evidencia(nombre) {
+    await page.evaluate(() => window.scrollTo(0, 0))         // evita que la barra fija tape el contenido
+    await page.screenshot({ path: `evidencias/${nombre}.png`, fullPage: true })
+}
 
 async function elegirCurso(selector = '#curso') {
     const opcion = page.locator(`${selector} option`, { hasText: `Paralelo ${PARALELO}` })
@@ -79,24 +86,26 @@ test.afterAll(async () => { await page?.close() })
 
 // ---------------------------------------------------------------- RF1
 
-test('CN-01 · RF1 · Registrar estudiante con datos válidos', async () => {
+test('TC-001 · RF1 · Registrar estudiante con datos válidos', async () => {
     await page.goto('/estudiantes')
     await elegirCurso()
     await registrarEstudiante(A)
     await expect(page.locator('tbody tr', { hasText: A.ci })).toContainText(nombreCompleto(A))
+    await evidencia('TC-001')
 })
 
-test('CN-02 · RF1 · Rechazar estudiante ya inscrito en el curso', async () => {
+test('TC-002 · RF1 · Rechazar estudiante ya inscrito en el curso', async () => {
     await page.fill('#ci', A.ci)
     await page.locator('#ci').blur()
     await expect(page.getByText('Estudiante ya registrado: se inscribirá en este curso.')).toBeVisible()
     await page.getByRole('button', { name: 'Inscribir en el curso' }).click()
     await expect(page.getByRole('alert')).toHaveText('El estudiante ya está inscrito en este curso')
+    await evidencia('TC-002')
 })
 
 // ---------------------------------------------------------------- RF2
 
-test('CN-03 · RF2 · Registrar asistencia Presente', async () => {
+test('TC-003 · RF2 · Registrar asistencia Presente', async () => {
     // Datos previos: B y C también inscritos
     await page.goto('/estudiantes')
     await elegirCurso()
@@ -109,6 +118,7 @@ test('CN-03 · RF2 · Registrar asistencia Presente', async () => {
 
     await page.getByRole('button', { name: 'Corregir hoy' }).click()
     await expect(page.locator('tr', { hasText: A.ci })).toContainText('PRESENTE')
+    await evidencia('TC-003')
 
     // Datos previos para RF3 y RF4: B ausente, C ausente justificado
     await page.getByRole('button', { name: 'Tomar asistencia' }).click()
@@ -123,14 +133,15 @@ test('CN-03 · RF2 · Registrar asistencia Presente', async () => {
 
 // ---------------------------------------------------------------- RF3
 
-test('CN-05 · RF3 · Consultar historial de un estudiante', async () => {
+test('TC-005 · RF3 · Consultar historial de un estudiante', async () => {
     await consultarHistorialDe(A)
     const filas = page.locator('tbody tr')
     await expect(filas).toHaveCount(1)
     await expect(filas.first()).toContainText('PRESENTE')
+    await evidencia('TC-005')
 })
 
-test('CN-06 · RF3 · Consultar historial de una sesión', async () => {
+test('TC-006 · RF3 · Consultar historial de una sesión', async () => {
     await page.getByRole('button', { name: 'Sesión', exact: true }).click()
     await page.fill('#fecha', HOY)
     await page.getByRole('button', { name: 'Consultar' }).click()
@@ -139,34 +150,44 @@ test('CN-06 · RF3 · Consultar historial de una sesión', async () => {
     await expect(page.locator('tbody tr', { hasText: nombreCompleto(A) })).toContainText('PRESENTE')
     await expect(page.locator('tbody tr', { hasText: nombreCompleto(B) })).toContainText('AUSENTE')
     await expect(page.locator('tbody tr', { hasText: nombreCompleto(C) })).toContainText('JUSTIFICADO')
+    await evidencia('TC-006')
 })
 
 // ---------------------------------------------------------------- RF4
 
-test('CN-07 · RF4 · Valor límite del nivel (0 %, mínimo 10 y 11)', async () => {
+test('TC-007 · RF4 · Valor límite del nivel (0 %, mínimo 10 y 11)', async () => {
     await consultarHistorialDe(B, 10)
     await expect(page.locator('.porcentaje')).toHaveText('0.00 %')
     await expect(page.locator('.cab .badge').first()).toHaveText('Precaución')
+    await evidencia('TC-007a')
 
     await page.fill('#min', '11')
     await page.getByRole('button', { name: 'Consultar' }).click()
     await expect(page.locator('.cab .badge').first()).toHaveText('Crítico')
+    await evidencia('TC-007b')
 })
 
-test('CN-08 · RF4 · Estudiante sin sesiones computables', async () => {
+test('TC-008 · RF4 · Estudiante sin sesiones computables', async () => {
     await consultarHistorialDe(C)
     await expect(page.getByText('Sin datos: no hay sesiones computables (0.00 %).')).toBeVisible()
+    await evidencia('TC-008')
 })
 
-// ---------------------------------------------------------------- RF2 (se ejecuta al final: cierra el curso de prueba)
+// ---------------------------------------------------------------- RF2 · TC-004 se ejecuta al final: cierra el curso de prueba
 
-test('CN-04 · RF2 · Un curso cerrado no permite registrar asistencia', async () => {
+test('TC-004 · RF2 · Un curso cerrado no permite registrar asistencia', async () => {
     await page.goto('/cursos')
     const tarjeta = page.locator('article.curso', { hasText: `Paralelo ${PARALELO}` })
     page.once('dialog', (d) => d.accept())
     await tarjeta.getByRole('button', { name: 'Cerrar curso' }).click()
     await expect(tarjeta.locator('.badge')).toHaveText('Cerrado')
+    await tarjeta.scrollIntoViewIfNeeded()
+    await evidencia('TC-004a')
 
     await page.goto('/asistencia')
+    await page.waitForLoadState('networkidle')                // la lista de cursos ya cargó
     await expect(page.locator('#curso option', { hasText: `Paralelo ${PARALELO}` })).toHaveCount(0)
+    // Para la captura se despliega la lista de cursos disponibles (solo cambia cómo se muestra)
+    await page.locator('#curso').evaluate((s) => { s.size = s.options.length })
+    await evidencia('TC-004b')
 })
