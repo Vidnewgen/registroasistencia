@@ -81,6 +81,38 @@ Requisitos: Node.js 22.18 o superior, y un proyecto de Supabase con el esquema c
 | `npm run preview` | Sirve la compilación de producción |
 | `npm run test:unit` | Pruebas unitarias (Vitest) |
 | `npm run lint` | Revisión de código (oxlint y ESLint) |
+| `npm run test:e2e` | Pruebas de caja negra en el navegador (Playwright) |
+
+## Pruebas de caja negra (Playwright)
+
+El archivo `e2e/caja-negra.spec.js` ejecuta en el navegador los 8 casos CN-01 a CN-08, que cubren RF1 a RF4.
+
+1. Instala el navegador. Solo se hace una vez:
+
+   ```sh
+   npx playwright install chromium
+   ```
+
+2. Agrega a `.env.local` las credenciales de un **Docente de prueba**:
+
+   ```
+   E2E_CORREO=docente.prueba@correo.com
+   E2E_CLAVE=********
+   ```
+
+3. Ejecuta las pruebas:
+
+   ```sh
+   npm run test:e2e
+   ```
+
+   Este comando levanta la app local por su cuenta. Para probar la versión publicada en Vercel, define antes la URL:
+
+   ```powershell
+   $env:E2E_BASE_URL="https://tu-app.vercel.app"; npm run test:e2e
+   ```
+
+Cada ejecución crea un curso de prueba con un paralelo único y tres estudiantes. Al final, cierra ese curso; el cierre es definitivo. El informe queda en `playwright-report/`.
 
 ## Despliegue en Vercel
 

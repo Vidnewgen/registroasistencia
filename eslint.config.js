@@ -30,6 +30,12 @@ export default defineConfig([
     files: ['src/**/__tests__/*'],
   },
 
+  {
+    name: 'app/e2e',
+    files: ['e2e/**/*.js', 'playwright.config.js'],
+    languageOptions: { globals: { ...globals.node } },
+  },
+
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   skipFormatting,
