@@ -43,7 +43,7 @@ export const casosDeUso = {
     registrarCurso: new RegistrarCurso({ materiaRepo, cursoRepo }),
     gestionarCuenta: new GestionarCuenta({ auth }),
     cerrarCurso: new CerrarCurso({ cursoRepo }),
-    modificarAsistencia: new ModificarAsistencia({ asistenciaRepo, cursoRepo, estudianteRepo }),
+    modificarAsistencia: new ModificarAsistencia({ asistenciaRepo, cursoRepo, estudianteRepo, inscripcionRepo }),
     consultarMiHistorial: new ConsultarMiHistorial({ auth, estudianteRepo, inscripcionRepo, cursoRepo, asistenciaRepo, calcularPorcentaje }),
     gestionarPerfil: new GestionarPerfil({ auth, docenteRepo }),
     retirarEstudiante: new RetirarEstudiante({ estudianteRepo, cursoRepo, inscripcionRepo }),

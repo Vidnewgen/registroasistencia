@@ -18,6 +18,7 @@ const total = ref(0)
 const buscar = ref('')
 const ausencias = ref([])
 const delDia = ref([]) // registros de hoy (corregibles)
+const fechaAusencias = ref(hoy()) // filtro de "Justificar ausencias" ('' = todas las fechas)
 const justificando = ref(null) // id de la asistencia que se está justificando
 const motivo = ref('')
 const guardando = ref(false)
@@ -99,7 +100,9 @@ async function cargarAusencias() {
     if (!cursoId.value) return
     try {
         const u = await auth.usuarioActual()
-        ausencias.value = await casosDeUso.modificarAsistencia.listarAusencias({ docenteId: u.id, cursoId: cursoId.value })
+        ausencias.value = await casosDeUso.modificarAsistencia.listarAusencias({
+            docenteId: u.id, cursoId: cursoId.value, fecha: fechaAusencias.value || null,
+        })
     } catch (e) { error.value = e.message }
 }
 
@@ -124,6 +127,7 @@ function recargar() {
 }
 
 watch([cursoId, vista], recargar)
+watch(fechaAusencias, () => { if (vista.value === 'justificar') recargar() })
 onMounted(async () => {
     try {
         const u = await auth.usuarioActual()
@@ -266,10 +270,21 @@ onMounted(async () => {
             <template v-else>
                 <div class="cab">
                     <h2>Ausencias <span v-if="cursoId" class="badge b-gris">{{ ausencias.length }}</span></h2>
+                    <div v-if="cursoId" class="filtro-fecha">
+                        <input v-model="fechaAusencias" type="date" :max="hoy()" aria-label="Fecha de las ausencias" />
+                        <div class="segmentos">
+                            <button type="button" :class="{ activo: fechaAusencias === hoy() }"
+                                @click="fechaAusencias = hoy()">Hoy</button>
+                            <button type="button" :class="{ activo: !fechaAusencias }"
+                                @click="fechaAusencias = ''">Todas</button>
+                        </div>
+                    </div>
                 </div>
 
                 <p v-if="!cursoId" class="vacio">Selecciona un curso para ver sus ausencias.</p>
-                <p v-else-if="!ausencias.length" class="vacio">No hay ausencias por justificar en este curso.</p>
+                <p v-else-if="!ausencias.length" class="vacio">{{ fechaAusencias
+                    ? `No hay ausencias por justificar el ${fmt(fechaAusencias)}.`
+                    : 'No hay ausencias por justificar en este curso.' }}</p>
                 <div v-else class="tabla-wrap">
                     <table>
                         <thead>

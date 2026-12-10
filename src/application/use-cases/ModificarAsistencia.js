@@ -5,15 +5,21 @@ import { cursoPropioAbierto } from './_soporte.js'
 
 // CU-08: corregir (RF-08, mismo día) y justificar (RF-18)
 export class ModificarAsistencia {
-    constructor({ asistenciaRepo, cursoRepo, estudianteRepo }) {
-        Object.assign(this, { asistenciaRepo, cursoRepo, estudianteRepo })
+    constructor({ asistenciaRepo, cursoRepo, estudianteRepo, inscripcionRepo }) {
+        Object.assign(this, { asistenciaRepo, cursoRepo, estudianteRepo, inscripcionRepo })
     }
 
-    // Ausencias del curso (más recientes primero) junto con su estudiante
-    async listarAusencias({ docenteId, cursoId }) {
+    // Ausencias por justificar de los estudiantes activos del curso, de una fecha o de todas
+    // (más recientes primero), junto con su estudiante
+    async listarAusencias({ docenteId, cursoId, fecha = null }) {
         await cursoPropioAbierto(this.cursoRepo, cursoId, docenteId)                  // RN-14, RN-19
-        const todas = await this.asistenciaRepo.listarPorCurso(cursoId)
-        const ausencias = todas.filter((a) => a.estado === EstadoAsistencia.AUSENTE)
+        const activos = new Set((await this.inscripcionRepo.listarActivasPorCurso(cursoId)).map((i) => i.estudianteId))
+        const registros = fecha
+            ? await this.asistenciaRepo.listarPorSesion(cursoId, fecha)
+            : await this.asistenciaRepo.listarPorCurso(cursoId)
+        const ausencias = registros
+            .filter((a) => a.estado === EstadoAsistencia.AUSENTE && activos.has(a.estudianteId))  // RN-16: sin retirados
+            .sort((a, b) => b.fecha.localeCompare(a.fecha))
         const ids = [...new Set(ausencias.map((a) => a.estudianteId))]
         const porId = new Map((await this.estudianteRepo.buscarPorIds(ids)).map((e) => [e.id, e]))
         return ausencias.map((asistencia) => ({ asistencia, estudiante: porId.get(asistencia.estudianteId) ?? null }))

@@ -192,6 +192,18 @@ main.completo {
   margin: 0;
 }
 
+/* Filtro por fecha en la cabecera de una tabla (Justificar ausencias) */
+.filtro-fecha {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.filtro-fecha input {
+  width: auto;
+  margin: 0;
+}
+
 .vacio {
   text-align: center;
   padding: 2rem 1rem;
