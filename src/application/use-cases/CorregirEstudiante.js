@@ -23,7 +23,7 @@ export class CorregirEstudiante {
         }
         const corregido = new Estudiante({                                                                // RN-02
             id: actual.id, codigo: actual.codigo, nombres, apellidoPaterno, apellidoMaterno, usuarioId: actual.usuarioId,
-        })
+        }).validarNombres()
         return this.estudianteRepo.actualizar(corregido)
     }
 }

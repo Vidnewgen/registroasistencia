@@ -86,15 +86,15 @@ onMounted(async () => {
                     <p class="sub">Los campos con * son obligatorios.</p>
                     <fieldset :disabled="guardando">
                         <label class="req" for="nombre">Nombre completo</label>
-                        <input id="nombre" v-model.trim="f.nombre" required maxlength="100" autocomplete="name" />
+                        <input id="nombre" v-model.trim="f.nombre" v-filtro="'nombre'" required maxlength="100" autocomplete="name" />
                         <div class="fila">
                             <div>
                                 <label class="req" for="ru">RU</label>
-                                <input id="ru" v-model.trim="f.ru" required maxlength="30" />
+                                <input id="ru" v-model.trim="f.ru" v-filtro="'digitos'" required maxlength="30" />
                             </div>
                             <div>
                                 <label for="telefono">Teléfono (opcional)</label>
-                                <input id="telefono" v-model.trim="f.telefono" type="tel" maxlength="20"
+                                <input id="telefono" v-model.trim="f.telefono" v-filtro="'telefono'" type="tel" maxlength="15"
                                     autocomplete="tel" />
                             </div>
                         </div>

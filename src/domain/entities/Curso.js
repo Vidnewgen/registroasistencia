@@ -1,5 +1,6 @@
 import { DomainError } from '../errors/DomainError.js'
 import { esFechaValida } from '../fechas.js'
+import { exigirFormato } from '../validaciones.js'
 const limpiar = (v) => (v ?? '').toString().trim()
 
 export class Curso {
@@ -11,6 +12,10 @@ export class Curso {
         if (fechaFin < fechaInicio) throw new DomainError('La fecha de fin no puede ser anterior a la de inicio')
         Object.assign(this, { id, materiaId, docenteId, gestion: limpiar(gestion), fechaInicio, fechaFin, cerrado })
         this.paralelo = limpiar(paralelo) || null
+    }
+    validarParalelo() {
+        if (this.paralelo) exigirFormato('paralelo', this.paralelo)
+        return this
     }
     estaVigente(fecha) { return fecha >= this.fechaInicio && fecha <= this.fechaFin }               // RN-06
     esPropietario(docenteId) { return this.docenteId === docenteId }                                // RN-14

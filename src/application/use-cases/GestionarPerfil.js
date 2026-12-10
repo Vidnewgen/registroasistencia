@@ -21,7 +21,7 @@ export class GestionarPerfil {
     async actualizarDatos({ nombre, ru, telefono, correo }) {
         const u = await this._sesion()
         if (u.rol !== 'docente') throw new DomainError('Solo el Docente edita estos datos')
-        const docente = new Docente({ id: u.id, nombre, ru, telefono, correo: u.correo })         // RN-22
+        const docente = new Docente({ id: u.id, nombre, ru, telefono, correo: u.correo }).validarFormato() // RN-22
         const nuevoCorreo = (correo ?? '').trim().toLowerCase()
         if (!/^\S+@\S+\.\S+$/.test(nuevoCorreo)) throw new DomainError('El correo no es válido')  // RN-22
 

@@ -22,6 +22,7 @@ export class RegistrarEstudiante {
 
     async ejecutar({ docenteId, cursoId, codigo, nombres, apellidoPaterno, apellidoMaterno }) {
         const candidato = new Estudiante({ codigo, nombres, apellidoPaterno, apellidoMaterno })   // RN-01, RN-02
+            .validarCarnet().validarNombres()
         await cursoPropioAbierto(this.cursoRepo, cursoId, docenteId)                              // RN-14, RN-19
 
         let estudiante = await this.estudianteRepo.buscarPorCodigo(candidato.codigo)

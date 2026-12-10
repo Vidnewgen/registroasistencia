@@ -63,15 +63,15 @@ async function enviar() {
                 <fieldset :disabled="cargando">
                     <template v-if="modo === 'docente'">
                         <label class="req" for="nombre">Nombre completo</label>
-                        <input id="nombre" v-model.trim="f.nombre" required maxlength="100" autocomplete="name" />
+                        <input id="nombre" v-model.trim="f.nombre" v-filtro="'nombre'" required maxlength="100" autocomplete="name" />
                         <div class="fila">
                             <div>
                                 <label class="req" for="ru">RU</label>
-                                <input id="ru" v-model.trim="f.ru" required maxlength="30" />
+                                <input id="ru" v-model.trim="f.ru" v-filtro="'digitos'" required maxlength="30" />
                             </div>
                             <div>
                                 <label for="telefono">Teléfono</label>
-                                <input id="telefono" v-model.trim="f.telefono" type="tel" maxlength="20"
+                                <input id="telefono" v-model.trim="f.telefono" v-filtro="'telefono'" type="tel" maxlength="15"
                                     placeholder="Opcional" autocomplete="tel" />
                             </div>
                         </div>
@@ -79,7 +79,7 @@ async function enviar() {
 
                     <template v-else>
                         <label class="req" for="codigo">Carnet de identidad (CI)</label>
-                        <input id="codigo" v-model.trim="f.codigo" required maxlength="20" placeholder="Ej. 1234567-1A"
+                        <input id="codigo" v-model.trim="f.codigo" v-filtro="'carnet'" required maxlength="14" placeholder="Ej. 1234567-1A"
                             autocomplete="off" />
                     </template>
 

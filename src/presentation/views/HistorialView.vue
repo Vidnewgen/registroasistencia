@@ -126,7 +126,7 @@ onMounted(async () => {
                                     :min="desde || undefined" /></div>
                         </div>
                         <label class="req" for="min">Mínimo de asistencia (%)</label>
-                        <input id="min" v-model="minimo" type="number" min="0" max="100" step="1" required />
+                        <input id="min" v-model="minimo" v-filtro="'entero'" type="number" min="0" max="100" step="1" required />
                     </template>
 
                     <template v-else>

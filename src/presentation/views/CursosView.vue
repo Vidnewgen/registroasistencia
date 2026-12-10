@@ -106,7 +106,7 @@ onMounted(cargar)
                     <small class="ayuda">Se guardará como {{ f.anio }}-{{ f.periodo }}</small>
 
                     <label for="paralelo">Paralelo (opcional)</label>
-                    <input id="paralelo" v-model.trim="f.paralelo" maxlength="10" placeholder="A" autocomplete="off" />
+                    <input id="paralelo" v-model.trim="f.paralelo" v-filtro="'paralelo'" maxlength="10" placeholder="A" autocomplete="off" />
 
                     <div class="fila">
                         <div>

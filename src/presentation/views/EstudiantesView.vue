@@ -141,7 +141,7 @@ onMounted(async () => {
                 <p class="sub">{{ cursoId ? 'Se inscribirá en el curso seleccionado.' : 'Primero elige un curso.' }}</p>
                 <fieldset :disabled="!cursoId || guardando">
                     <label class="req" for="ci">Carnet de identidad (CI)</label>
-                    <input id="ci" v-model="f.codigo" required maxlength="20" placeholder="Ej. 1234567-1A"
+                    <input id="ci" v-model="f.codigo" v-filtro="'carnet'" required maxlength="14" placeholder="Ej. 1234567-1A"
                         autocomplete="off" @blur="buscarCarnet" />
                     <small class="ayuda">Identifica de forma única al estudiante en todo el sistema.</small>
                     <p v-if="existente" class="alerta info" role="status">Estudiante ya registrado: se inscribirá en
@@ -150,17 +150,17 @@ onMounted(async () => {
                         registrarlo.</p>
 
                     <label class="req" for="nombres">Nombres</label>
-                    <input id="nombres" v-model.trim="f.nombres" required maxlength="80" :readonly="!!existente" />
+                    <input id="nombres" v-model.trim="f.nombres" v-filtro="'nombre'" required maxlength="80" :readonly="!!existente" />
 
                     <div class="fila">
                         <div>
                             <label class="req" for="paterno">Apellido paterno</label>
-                            <input id="paterno" v-model.trim="f.apellidoPaterno" required maxlength="60"
+                            <input id="paterno" v-model.trim="f.apellidoPaterno" v-filtro="'nombre'" required maxlength="60"
                                 :readonly="!!existente" />
                         </div>
                         <div>
                             <label for="materno">Apellido materno (opcional)</label>
-                            <input id="materno" v-model.trim="f.apellidoMaterno" maxlength="60"
+                            <input id="materno" v-model.trim="f.apellidoMaterno" v-filtro="'nombre'" maxlength="60"
                                 :readonly="!!existente" />
                         </div>
                     </div>
@@ -214,17 +214,17 @@ onMounted(async () => {
                                         <div class="fila">
                                             <div>
                                                 <label class="req" :for="'n-' + e.id">Nombres</label>
-                                                <input :id="'n-' + e.id" v-model.trim="edicion.nombres" required
+                                                <input :id="'n-' + e.id" v-model.trim="edicion.nombres" v-filtro="'nombre'" required
                                                     maxlength="80" />
                                             </div>
                                             <div>
                                                 <label class="req" :for="'p-' + e.id">Apellido paterno</label>
-                                                <input :id="'p-' + e.id" v-model.trim="edicion.apellidoPaterno" required
+                                                <input :id="'p-' + e.id" v-model.trim="edicion.apellidoPaterno" v-filtro="'nombre'" required
                                                     maxlength="60" />
                                             </div>
                                             <div>
                                                 <label :for="'m-' + e.id">Apellido materno (opcional)</label>
-                                                <input :id="'m-' + e.id" v-model.trim="edicion.apellidoMaterno"
+                                                <input :id="'m-' + e.id" v-model.trim="edicion.apellidoMaterno" v-filtro="'nombre'"
                                                     maxlength="60" />
                                             </div>
                                         </div>

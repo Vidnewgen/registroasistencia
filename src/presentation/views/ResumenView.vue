@@ -11,6 +11,7 @@ const route = useRoute()
 const { cargar: cargarCatalogo, etiqueta } = useCatalogo()
 const NIVELES = { NORMAL: 'Normal', PRECAUCION: 'Precaución', CRITICO: 'Crítico' }
 const num = (v) => (v === '' || v === null || v === undefined ? null : Number(v))
+const minimoNum = () => (minimo.value === '' || minimo.value === null ? NaN : Number(minimo.value))
 
 const vista = ref('resumen') // resumen | graficos
 const cursos = ref([])
@@ -40,7 +41,7 @@ const filtrosActivos = computed(() => !!(nivel.value || pctDesde.value !== '' ||
 
 function parametros() {
     return {
-        cursoId: cursoId.value, minimo: Number(minimo.value), nivel: nivel.value || null,
+        cursoId: cursoId.value, minimo: minimoNum(), nivel: nivel.value || null,
         pctDesde: num(pctDesde.value), pctHasta: num(pctHasta.value),
     }
 }
@@ -78,7 +79,7 @@ async function cargarEvolucion() {
     cargandoEvolucion.value = true
     try {
         evolucion.value = await casosDeUso.consultarGraficos.evolucion({
-            cursoId: cursoId.value, estudianteId: estudianteId.value, minimo: Number(minimo.value),
+            cursoId: cursoId.value, estudianteId: estudianteId.value, minimo: minimoNum(),
         })
     } catch (e) { errorEvolucion.value = e.message } finally { cargandoEvolucion.value = false }
 }
@@ -117,7 +118,7 @@ onMounted(async () => {
                     </select>
 
                     <label class="req" for="min">Mínimo de asistencia (%)</label>
-                    <input id="min" v-model="minimo" type="number" min="0" max="100" step="1" required />
+                    <input id="min" v-model="minimo" v-filtro="'entero'" type="number" min="0" max="100" step="1" required />
 
                     <label for="nivel">Filtrar por nivel</label>
                     <select id="nivel" v-model="nivel">
@@ -130,9 +131,9 @@ onMounted(async () => {
 
                     <label>Filtrar por rango de porcentaje</label>
                     <div class="fila">
-                        <div><input v-model="pctDesde" type="number" min="0" max="100" step="1" placeholder="Desde"
+                        <div><input v-model="pctDesde" v-filtro="'entero'" type="number" min="0" max="100" step="1" placeholder="Desde"
                                 aria-label="Porcentaje desde" /></div>
-                        <div><input v-model="pctHasta" type="number" min="0" max="100" step="1" placeholder="Hasta"
+                        <div><input v-model="pctHasta" v-filtro="'entero'" type="number" min="0" max="100" step="1" placeholder="Hasta"
                                 aria-label="Porcentaje hasta" /></div>
                     </div>
                     <small class="ayuda">Los estudiantes sin datos no tienen porcentaje y quedan fuera de este
